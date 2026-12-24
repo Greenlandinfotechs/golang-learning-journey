@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>&#128221; TODO App</h1>
+            <div class="stats">
+                <span>{{.Stats.Total}} total</span>
+                <span>{{.Stats.Pending}} pending</span>
+                <span>{{.Stats.Done}} done</span>
+            </div>
+            <div class="auth-actions">
+                {{if .Authenticated}}
+                <span class="db-badge">Hello, {{.Username}}</span>
+                <form method="POST" action="/logout" style="display:inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                </form>
+                {{else}}
+                <a href="/login" class="btn btn-secondary btn-sm">Login</a>
+                <a href="/register" class="btn btn-primary btn-sm">Register</a>
+                {{end}}
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="/" class="back-link btn btn-secondary btn-sm">&#8592; Back to list</a>
+
+        {{range .Tasks}}
+        <div class="detail-card">
+            <h2>{{.Title}}</h2>
+
+            <div class="detail-field">
+                <label>Status</label>
+                <div>
+                    {{if .Completed}}
+                    <span class="badge badge-done">Done</span>
+                    {{else}}
+                    <span class="badge badge-pending">Pending</span>
+                    {{end}}
+                </div>
+            </div>
+
+            {{if .Description}}
+            <div class="detail-field">
+                <label>Description</label>
+                <div>{{.Description}}</div>
+            </div>
+            {{end}}
+
+            <div class="detail-field">
+                <label>Priority</label>
+                <div>
+                    <span class="badge {{priorityBadgeClass .Priority}}">{{.Priority}}</span>
+                </div>
+            </div>
+
+            <div class="detail-field">
+                <label>Created</label>
+                <div>{{.FormattedDate}}</div>
+            </div>
+
+            <div class="task-actions" style="margin-top:1.5rem;">
+                {{if not .Completed}}
+                <form method="POST" action="/tasks/{{intStr .ID}}/complete" style="display:inline;">
+                    <button type="submit" class="btn btn-success">&#10003; Mark as Done</button>
+                </form>
+                {{end}}
+                <a href="/tasks/{{intStr .ID}}/edit" class="btn btn-secondary">&#9998; Edit</a>
+                <form method="POST" action="/tasks/{{intStr .ID}}/delete" style="display:inline;">
+                    <button type="submit" class="btn btn-danger">Delete Task</button>
+                </form>
+            </div>
+        </div>
+        {{end}}
+    </div>
+
+    <footer>
+        <p>TODO App &mdash; New Edition</p>
+    </footer>
+</body>
+</html>

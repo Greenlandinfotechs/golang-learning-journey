@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔐 Login</h1>
+            <div class="auth-actions">
+                <a href="/register" class="btn btn-primary btn-sm">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {{if .Error}}
+        <div class="error-banner"> {{.Error}}</div>
+        {{end}}
+
+        <div class="card">
+            <h2>Sign in</h2>
+            <form method="POST" action="/login">
+                <div class="detail-field">
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="detail-field">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Log in</button>
+            </form>
+            <div class="card" style="margin-top:1rem;">
+                <h2>Or continue with</h2>
+                {{if .OAuthEnabled}}
+                <a href="/oauth/github/login" class="btn btn-secondary">Sign in with GitHub</a>
+                {{else}}
+                <div class="error-banner">GitHub OAuth is not configured yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable it.</div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

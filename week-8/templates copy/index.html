@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>&#128221; TODO App</h1>
+            <div class="stats">
+                <span>{{.Stats.Total}} total</span>
+                <span>{{.Stats.Pending}} pending</span>
+                <span>{{.Stats.Done}} done</span>
+            </div>
+            <div class="auth-actions">
+                {{if .Authenticated}}
+                <span class="db-badge">Hello, {{.Username}}</span>
+                <a href="/profile" class="btn btn-secondary btn-sm">Profile</a>
+                <form method="POST" action="/logout" style="display:inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                </form>
+                {{else}}
+                <a href="/login" class="btn btn-secondary btn-sm">Login</a>
+                <a href="/register" class="btn btn-primary btn-sm">Register</a>
+                {{end}}
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {{if .Error}}
+        <div class="error-banner">&#9888; {{.Error}}</div>
+        {{end}}
+
+        <div class="card">
+            <h2>Add New Task</h2>
+            <form method="POST" action="/tasks/">
+                <div class="form-row">
+                    <input class="input-title" type="text" name="title" placeholder="Task title...">
+                    <input class="input-desc" type="text" name="description" placeholder="Description (optional)">
+                    <select name="priority">
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">+ Add Task</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="filters">
+            <a href="/?filter=all" class="filter-tab {{if eq .Filter "all"}}active{{end}}">All ({{.Stats.Total}})</a>
+            <a href="/?filter=pending" class="filter-tab {{if eq .Filter "pending"}}active{{end}}">Pending ({{.Stats.Pending}})</a>
+            <a href="/?filter=done" class="filter-tab {{if eq .Filter "done"}}active{{end}}">Done ({{.Stats.Done}})</a>
+            <div class="spacer"></div>
+            <a href="/api/export" class="btn btn-export btn-sm">&#11015; Export JSON</a>
+        </div>
+
+        <div class="task-list">
+            {{range .Tasks}}
+            <div class="task-item {{if .Completed}}done{{end}} {{priorityClass .Priority}}">
+                <div class="task-body">
+                    <div class="task-title">
+                        <a href="/task/{{intStr .ID}}">{{.Title}}</a>
+                    </div>
+                    {{if .Description}}<div class="task-desc">{{.Description}}</div>{{end}}
+                    <div class="task-meta">
+                        {{if .Completed}}
+                        <span class="badge badge-done">Done</span>
+                        {{else}}
+                        <span class="badge badge-pending">Pending</span>
+                        {{end}}
+                        <span class="badge {{priorityBadgeClass .Priority}}">{{.Priority}}</span>
+                        <span>{{.FormattedDate}}</span>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    {{if not .Completed}}
+                    <form method="POST" action="/tasks/{{intStr .ID}}/complete">
+                        <button type="submit" class="btn btn-success btn-sm">&#10003; Done</button>
+                    </form>
+                    {{end}}
+                    <a href="/tasks/{{intStr .ID}}/edit" class="btn btn-secondary btn-sm">&#9998; Edit</a>
+                    <form method="POST" action="/tasks/{{intStr .ID}}/delete">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {{else}}
+            <div class="empty-state">
+                <div class="icon">&#10003;</div>
+                <p>No tasks found.</p>
+            </div>
+            {{end}}
+        </div>
+    </div>
+
+    <footer>
+        <p>TODO App &mdash; New Edition</p>
+    </footer>
+</body>
+</html>

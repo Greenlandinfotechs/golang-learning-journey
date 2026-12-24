@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1> Create Account</h1>
+            <div class="auth-actions">
+                <a href="/login" class="btn btn-secondary btn-sm">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {{if .Error}}
+        <div class="error-banner"> {{.Error}}</div>
+        {{end}}
+
+        <div class="card">
+            <h2>Register</h2>
+            <form method="POST" action="/register">
+                <div class="detail-field">
+                    <label>Full Name</label>
+                    <input type="text" name="name" autocomplete="name" required>
+                </div>
+                <div class="detail-field">
+                    <label>Email</label>
+                    <input type="email" name="email" autocomplete="email" required>
+                </div>
+                <div class="detail-field">
+                    <label>Username</label>
+                    <input type="text" name="username" autocomplete="username" required>
+                </div>
+                <div class="detail-field">
+                    <label>Password</label>
+                    <input type="password" name="password" autocomplete="new-password"
+                           pattern="^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$"
+                           title="At least 8 characters, including a letter, a number, and a special character"
+                           required>
+                    <small class="field-hint">
+                        Minimum 8 characters, with at least one letter, one number, and one special character.
+                    </small>
+                </div>
+                <button type="submit" class="btn btn-primary">Create account</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

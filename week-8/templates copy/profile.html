@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>👤 Profile</h1>
+            <div class="auth-actions">
+                <a href="/" class="btn btn-secondary btn-sm">Back to tasks</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+            <div class="card">
+                <h2>Account</h2>
+                <div class="detail-field">
+                    <label>Full Name</label>
+                    <div>{{if .Name}}{{.Name}}{{else}}{{.Username}}{{end}}</div>
+                </div>
+                <div class="detail-field">
+                    <label>Email</label>
+                    <div>{{.Email}}</div>
+                </div>
+                <div class="detail-field">
+                    <label>Username</label>
+                    <div>{{.Username}}</div>
+                </div>
+            <div class="detail-field">
+                <label>Signed in</label>
+                <div>Session-based authentication is active.</div>
+            </div>
+            <div class="detail-field">
+                <label>Task summary</label>
+                <div>{{.Stats.Total}} total tasks, {{.Stats.Pending}} pending, {{.Stats.Done}} done.</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
