@@ -1,0 +1,39 @@
+# docker-compose.yml
+# Runs both MySQL and the News Backend in one command: docker compose up
+services:
+  db:
+    image: mysql:8.0
+    container_name: newsapi-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE:      newsdb
+      MYSQL_USER:          newsuser
+      MYSQL_PASSWORD:      newspass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: newsapi-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT:              "8080"
+      MYSQL_DSN:         "newsuser:newspass@tcp(db:3306)/newsdb?parseTime=true"
+      NEWS_API_KEY:      "${NEWS_API_KEY}"   # set in your .env file
+      JWT_SECRET:        "${JWT_SECRET:-change-me-in-production}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
