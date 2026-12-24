@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>TODO App</h1>
+            <div class="stats">
+                <span>Total: {{.Stats.Total}}</span>
+                <span>Done: {{.Stats.Done}}</span>
+                <span>Pending: {{.Stats.Pending}}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {{if .Error}}
+            <div class="error-banner">⚠️ {{.Error}}</div>
+        {{end}}
+
+        {{if .Message}}
+            <div style="background:#d4f5ec;color:#047857;border:1px solid #86efac;border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.9rem;">✅ {{.Message}}</div>
+        {{end}}
+
+        <div class="card">
+            <h2>Add New Task</h2>
+            <form method="POST" action="/tasks/">
+                <div class="form-row">
+                    <input type="text" name="title" class="input-title" placeholder="Task title" required>
+                    <input type="text" name="description" class="input-desc" placeholder="Description (optional)">
+                    <select name="priority" class="form-row">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">➕ Add</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Filter</h2>
+            <div class="filters">
+                <a href="/?filter=all" class="filter-tab {{if eq .Filter "all"}}active{{end}}">All</a>
+                <a href="/?filter=pending" class="filter-tab {{if eq .Filter "pending"}}active{{end}}">Pending</a>
+                <a href="/?filter=done" class="filter-tab {{if eq .Filter "done"}}active{{end}}">Done</a>
+                <div class="spacer"></div>
+                <a href="/api/export" class="btn btn-export btn-sm">📥 Export JSON</a>
+            </div>
+        </div>
+
+        {{if .Tasks}}
+            <div class="card">
+                <h2>Tasks</h2>
+                <div class="task-list">
+                    {{range .Tasks}}
+                        <div class="task-item {{if .Completed}}done{{end}} priority-{{.Priority}}">
+                            <div class="task-body">
+                                <div class="task-title">{{.Title}}</div>
+                                {{if .Description}}<div class="task-desc">{{.Description}}</div>{{end}}
+                                <div class="task-meta">
+                                    <span class="badge {{if .Completed}}badge-done{{else}}badge-pending{{end}}">{{.StatusLabel}}</span>
+                                    <span class="badge badge-{{.Priority}}">{{.Priority}}</span>
+                                    <span>{{.FormattedDate}}</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <a href="/task/{{.ID}}" class="btn btn-secondary btn-sm">👁️ View</a>
+                                <a href="/task/{{.ID}}/edit" class="btn btn-edit btn-sm">✏️ Edit</a>
+                                {{if not .Completed}}
+                                    <form method="POST" action="/tasks/{{.ID}}/complete" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm">✅ Done</button>
+                                    </form>
+                                {{end}}
+                                <form method="POST" action="/tasks/{{.ID}}/delete" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    {{end}}
+                </div>
+            </div>
+        {{else}}
+            <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>No tasks yet. Create one to get started!</p>
+            </div>
+        {{end}}
+    </div>
+
+    <footer>
+        <p>TODO App — Week 6 Assignment</p>
+    </footer>
+</body>
+</html>

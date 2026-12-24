@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Detail - TODO App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>TODO App</h1>
+            <div class="stats">
+                <span>Total: {{.Stats.Total}}</span>
+                <span>Done: {{.Stats.Done}}</span>
+                <span>Pending: {{.Stats.Pending}}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="/" class="back-link">← Back to Task List</a>
+
+        {{if .Tasks}}
+            {{$task := index .Tasks 0}}
+            <div class="detail-card priority-{{$task.Priority}}">
+                <h2>{{$task.Title}}</h2>
+
+                <div class="detail-field">
+                    <label>Status</label>
+                    <div class="badge {{if $task.Completed}}badge-done{{else}}badge-pending{{end}}">{{$task.StatusLabel}}</div>
+                </div>
+
+                <div class="detail-field">
+                    <label>Priority</label>
+                    <div class="badge badge-{{$task.Priority}}">{{$task.Priority}}</div>
+                </div>
+
+                {{if $task.Description}}
+                    <div class="detail-field">
+                        <label>Description</label>
+                        <p>{{$task.Description}}</p>
+                    </div>
+                {{end}}
+
+                <div class="detail-field">
+                    <label>Created</label>
+                    <p>{{$task.FormattedDate}}</p>
+                </div>
+
+                <div class="detail-field">
+                    <label>ID</label>
+                    <p><code>{{$task.ID}}</code></p>
+                </div>
+
+                <div class="detail-field" style="margin-top:2rem;">
+                    <a href="/task/{{$task.ID}}/edit" class="btn btn-edit">✏️ Edit Task</a>
+                    {{if not $task.Completed}}
+                        <form method="POST" action="/tasks/{{$task.ID}}/complete" style="display:inline;">
+                            <button type="submit" class="btn btn-success">✅ Mark as Done</button>
+                        </form>
+                    {{end}}
+                    <form method="POST" action="/tasks/{{$task.ID}}/delete" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">🗑️ Delete Task</button>
+                    </form>
+                </div>
+            </div>
+        {{else}}
+            <div class="empty-state">
+                <div class="icon">❌</div>
+                <p>Task not found.</p>
+            </div>
+        {{end}}
+    </div>
+
+    <footer>
+        <p>TODO App — Week 6 Assignment</p>
+    </footer>
+</body>
+</html>
