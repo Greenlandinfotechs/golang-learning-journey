@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TODO App</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>TODO App</h1>
+        <p class="subtitle">A simple task list built with Go templates</p>
+      </div>
+    </header>
+
+    <div class="container">
+      <section class="status-bar card">
+      <strong>📊 Status:</strong>
+      <span>All: <strong>{{ .Stats.Total }}</strong></span>
+      <span>Pending: <strong>{{ .Stats.Pending }}</strong></span>
+      <span>Done: <strong>{{ .Stats.Done }}</strong></span>
+    </section>
+
+    <nav class="filters">
+      <a class="filter-tab {{ if eq .Filter "all" }}active{{ end }}" href="/?filter=all">All Tasks</a>
+      <a class="filter-tab {{ if eq .Filter "pending" }}active{{ end }}" href="/?filter=pending">Pending</a>
+      <a class="filter-tab {{ if eq .Filter "done" }}active{{ end }}" href="/?filter=done">Completed</a>
+
+      <form action="/" method="get" style="margin-left:12px; display:inline-block;">
+        <label for="filter-select" style="margin-right:6px; font-size:0.9rem;">Filter:</label>
+        <select id="filter-select" name="filter" onchange="this.form.submit()">
+          <option value="all" {{ if eq .Filter "all" }}selected{{ end }}>All</option>
+          <option value="pending" {{ if eq .Filter "pending" }}selected{{ end }}>Pending</option>
+          <option value="done" {{ if eq .Filter "done" }}selected{{ end }}>Done</option>
+        </select>
+        <noscript><button type="submit">Apply</button></noscript>
+      </form>
+    </nav>
+
+    {{ if .Message }}
+    <div class="flash flash-success">{{ .Message }}</div>
+    {{ end }}
+    {{ if .Error }}
+    <div class="flash flash-error">{{ .Error }}</div>
+    {{ end }}
+
+    <main>
+      <section class="task-list">
+        {{ if not .Tasks }}
+          <div class="empty-state">
+            <div class="icon">📋</div>
+            <p>No tasks yet. Add one using the form below.</p>
+          </div>
+        {{ else }}
+          {{ range .Tasks }}
+          <div class="task-item {{ if .Completed }}done{{ else }}pending{{ end }} {{ priorityClass .Priority }}">
+            <div class="task-body">
+              <div class="task-title">
+                <a href="/task/{{ .ID }}">{{ .Title }}</a>
+              </div>
+              {{ if .Description }}
+                <div class="task-desc">{{ .Description }}</div>
+              {{ end }}
+              <div class="task-meta">
+                <span class="badge badge-{{ if .Completed }}done{{ else }}pending{{ end }}">{{ .StatusLabel }}</span>
+                <span class="badge badge-{{ lower .Priority }}">{{ .Priority }}</span>
+                <span>Created: {{ .FormattedDate }}</span>
+              </div>
+            </div>
+            <div class="task-actions">
+              {{ if not .Completed }}
+                <form action="/complete" method="post" class="inline-form">
+                  <input type="hidden" name="id" value="{{ .ID }}" />
+                  <button type="submit" class="btn btn-success">✓ Complete</button>
+                </form>
+              {{ end }}
+              <form action="/delete" method="post" class="inline-form">
+                <input type="hidden" name="id" value="{{ .ID }}" />
+                <button type="submit" class="btn btn-danger">✕ Delete</button>
+              </form>
+            </div>
+          </div>
+          {{ end }}
+        {{ end }}
+      </section>
+
+      <section class="task-form card">
+        <h2>Add New Task</h2>
+        <form action="/add" method="post">
+          <div class="form-row">
+            <input type="text" name="title" class="input-title" placeholder="Task title..." required />
+            <textarea name="description" class="input-desc" placeholder="Description (optional)..."></textarea>
+            <select name="priority">
+              <option value="Low">Low Priority</option>
+              <option value="Medium" selected>Medium Priority</option>
+              <option value="High">High Priority</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ Add Task</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>JSON API: <a href="/api/tasks">/api/tasks</a> · Export: <a href="/api/export">/api/export</a></p>
+    </footer>
+    </div>
+  </body>
+</html>

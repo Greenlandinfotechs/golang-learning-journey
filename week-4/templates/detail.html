@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Detail</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>Task Detail</h1>
+        <p class="subtitle">Review the selected task</p>
+      </div>
+    </header>
+
+    <div class="container">
+    {{ if .Tasks }}
+      {{ $task := index .Tasks 0 }}
+      <article class="task-detail">
+        <h2>{{ $task.Title }}</h2>
+        <p><strong>Status:</strong> {{ $task.StatusLabel }}</p>
+        <p><strong>Priority:</strong> {{ $task.Priority }}</p>
+        <p><strong>Created:</strong> {{ $task.FormattedDate }}</p>
+        {{ if $task.Description }}
+          <section>
+            <h3>Description</h3>
+            <p>{{ $task.Description }}</p>
+          </section>
+        {{ end }}
+      </article>
+    {{ else }}
+      <p>Task not found.</p>
+    {{ end }}
+
+    <p><a href="/">Back to task list</a></p>
+    </div>
+  </body>
+</html>
